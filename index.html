@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLASSIFIED: Atharv's Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8EE;
+    --warm-white: #FFFDF8;
+    --sand: #F5EDD8;
+    --sand-mid: #EAD9B8;
+    --sand-dark: #C9B48A;
+    --amber: #E8A020;
+    --amber-bright: #F5B832;
+    --amber-dim: #C47D0A;
+    --brown: #5C3D11;
+    --brown-mid: #8B5E1E;
+    --text: #2C1A06;
+    --text-mid: #6B4A22;
+    --text-muted: #A07850;
+    --accent: #D44E1A;
+    --accent2: #2D7DD2;
+    --border: rgba(92,61,17,0.15);
+    --border-strong: rgba(92,61,17,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+  .photo-img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+  }
+
+  .photo-card:hover .photo-img {
+  transform: scale(1.08);
+  }
+  .photo-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.25), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  }
+
+.photo-card:hover::after {
+  opacity: 1;
+ }
+  /* ---- PAPER TEXTURE ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(232,160,32,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(212,78,26,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(232,160,32,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- SCREENS ---- */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 10;
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ---- CORNER STAMPS ---- */
+  .corner {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    z-index: 100;
+    opacity: 0.4;
+  }
+  .corner-tl { top: 16px; left: 16px; border-top: 2px solid var(--amber); border-left: 2px solid var(--amber); }
+  .corner-tr { top: 16px; right: 16px; border-top: 2px solid var(--amber); border-right: 2px solid var(--amber); }
+  .corner-bl { bottom: 16px; left: 16px; border-bottom: 2px solid var(--amber); border-left: 2px solid var(--amber); }
+  .corner-br { bottom: 16px; right: 16px; border-bottom: 2px solid var(--amber); border-right: 2px solid var(--amber); }
+
+  /* ---- STATUS BAR ---- */
+  .status-bar {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.25em;
+    z-index: 200;
+    text-transform: uppercase;
+    background: var(--sand);
+    padding: 4px 14px;
+    border: 1px solid var(--border-strong);
+  }
+
+  .progress-bar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 200;
+  }
+  .pip {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--sand-dark);
+    border-radius: 50%;
+    transition: all 0.3s;
+  }
+  .pip.done { background: var(--amber); border-color: var(--amber); }
+
+  /* ---- TYPOGRAPHY ---- */
+  .label {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    background: var(--sand);
+    padding: 4px 12px;
+    border: 1px solid var(--border-strong);
+  }
+
+  h1.question {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 400;
+    text-align: center;
+    line-height: 1.25;
+    margin-bottom: 3rem;
+    max-width: 640px;
+    color: var(--brown);
+    font-style: italic;
+  }
+
+  .response-text {
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-align: center;
+    margin-top: 2rem;
+    min-height: 1.5em;
+    font-style: italic;
+  }
+
+  /* ---- BUTTONS ---- */
+  .btn-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    border: 1.5px solid var(--brown-mid);
+    background: var(--warm-white);
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--amber);
+    transform: translateX(-101%);
+    transition: transform 0.2s ease;
+  }
+
+  .btn:hover::before { transform: translateX(0); }
+  .btn:hover { color: var(--brown); border-color: var(--amber); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-enter {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    padding: 20px 56px;
+    border: 2px solid var(--brown);
+    background: var(--amber);
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--brown);
+  }
+  .btn-enter:hover {
+    background: var(--amber-bright);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--brown);
+  }
+  .btn-enter:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--brown);
+  }
+
+  /* ---- SCAN LINES ---- */
+  .scan-line {
+    font-size: 0.8rem;
+    color: var(--text-mid);
+    letter-spacing: 0.1em;
+    margin: 8px 0;
+    opacity: 0;
+    transform: translateX(-12px);
+    transition: all 0.4s ease;
+    border-left: 3px solid var(--sand-dark);
+    padding-left: 12px;
+  }
+  .scan-line.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .scan-line .tag { color: var(--accent); font-weight: 700; }
+
+  /* ---- GLITCH (lighter palette) ---- */
+  @keyframes glitch1 {
+    0%,100% { clip-path: inset(0 0 92% 0); transform: translate(-3px,0); }
+    50% { clip-path: inset(25% 0 55% 0); transform: translate(3px,0); }
+  }
+  @keyframes glitch2 {
+    0%,100% { clip-path: inset(55% 0 25% 0); transform: translate(3px,0); }
+    50% { clip-path: inset(80% 0 0 0); transform: translate(-3px,0); }
+  }
+  .glitch-wrap { position: relative; display: inline-block; }
+  .glitch-wrap::before, .glitch-wrap::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .glitch-wrap::before { color: var(--accent); animation: glitch1 0.5s infinite; }
+  .glitch-wrap::after { color: var(--accent2); animation: glitch2 0.5s infinite 0.1s; }
+
+  /* ---- BIG REVEAL ---- */
+  @keyframes revealPulse {
+    0%,100% { letter-spacing: 0.05em; }
+    50% { letter-spacing: 0.18em; }
+  }
+  .big-birthday {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    font-weight: 400;
+    text-align: center;
+    line-height: 1.05;
+    color: var(--amber-dim);
+    font-style: italic;
+    animation: revealPulse 2s ease infinite;
+  }
+
+  /* ---- CONFETTI ---- */
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    animation: confetti-fall linear forwards;
+    z-index: 50;
+  }
+
+  /* ---- MAIN WEBSITE ---- */
+  #main-site {
+    display: none;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    background: var(--warm-white);
+  }
+  #main-site.visible { display: block; }
+
+  .section {
+    min-height: 100vh;
+    padding: 5rem 2rem;
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--sand);
+    padding: 6px 14px;
+    width: fit-content;
+    border: 1px solid var(--border-strong);
+  }
+
+  h2.sec-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    color: var(--brown);
+    font-style: italic;
+  }
+
+  /* ---- IDENTITY ---- */
+  .identity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1.5px solid var(--border-strong);
+    margin-top: 2rem;
+    background: var(--warm-white);
+  }
+  .id-col { padding: 2rem; }
+  .id-col:first-child { border-right: 1.5px solid var(--border-strong); background: var(--sand); }
+  .id-col-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .id-item {
+    font-size: 0.85rem;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text);
+  }
+  .id-item:last-child { border-bottom: none; }
+  .id-item .dot { width: 7px; height: 7px; background: var(--amber); flex-shrink: 0; border-radius: 50%; }
+  .id-item.cross .dot { background: var(--sand-dark); }
+  .id-item.cross { color: var(--text-mid); }
+
+  /* ---- PHOTOS ---- */
+   .photo-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+   gap: 24px;
+   margin-top: 2.5rem;
+  }
+  .photo-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--warm-white);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  transition: all 0.35s ease;
+  position: relative;
+  }
+  .photo-card:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+  }
+  .photo-placeholder {
+    height: 220px;
+    background: var(--sand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    position: relative;
+  }
+  .photo-placeholder::after {
+    content: 'TAP TO ADD PHOTO';
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+  .photo-caption {
+  padding: 18px;
+  background: var(--warm-white);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  border-top: 1px solid var(--border);
+  }
+
+  .photo-caption strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--brown);
+  }
+
+  /* ---- ROUTINE ---- */
+  .routine-list { margin-top: 2rem; }
+  .routine-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.3rem 1rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .routine-item:hover { background: var(--sand); }
+  .routine-time {
+    font-size: 0.7rem;
+    color: var(--amber-dim);
+    letter-spacing: 0.1em;
+    min-width: 80px;
+    padding-top: 2px;
+    font-weight: 700;
+  }
+  .routine-desc { font-size: 0.88rem; line-height: 1.6; color: var(--text); }
+  .routine-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; font-style: italic; }
+
+  /* ---- STATS ---- */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 2rem;
+  }
+  .stat-box {
+    background: var(--sand);
+    padding: 1.5rem;
+    border: 1.5px solid var(--border-strong);
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .stat-bar-wrap {
+    height: 5px;
+    background: var(--sand-dark);
+    margin-bottom: 0.6rem;
+    border-radius: 2px;
+  }
+  .stat-bar { height: 100%; background: var(--amber); transition: width 1.5s ease; border-radius: 2px; }
+  .stat-value { font-size: 0.72rem; color: var(--text-mid); }
+
+  /* ---- SOLAR TEST ---- */
+  .solar-results { margin-top: 2rem; display: none; }
+  .solar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border: 1px solid var(--border);
+    margin-bottom: 4px;
+    font-size: 0.82rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.4s ease;
+    background: var(--warm-white);
+    color: var(--text);
+  }
+  .solar-row:hover { background: var(--sand); }
+  .solar-row.shown { opacity: 1; transform: translateX(0); }
+  .solar-status { font-size: 0.68rem; letter-spacing: 0.1em; padding: 4px 12px; font-weight: 700; }
+  .status-pass { background: rgba(232,160,32,0.15); color: var(--amber-dim); border: 1px solid rgba(232,160,32,0.4); }
+  .status-fail { background: rgba(92,61,17,0.06); color: var(--text-muted); border: 1px solid var(--border-strong); }
+
+  /* ---- AI REPORT ---- */
+  .report-box {
+    border: 1.5px solid var(--border-strong);
+    margin-top: 2rem;
+    position: relative;
+    background: var(--warm-white);
+  }
+  .report-box::before {
+    content: '[ CLASSIFIED REPORT — EYES ONLY ]';
+    position: absolute;
+    top: -12px;
+    left: 1rem;
+    background: var(--amber);
+    padding: 2px 10px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--brown);
+    font-weight: 700;
+  }
+  .report-line {
+    font-size: 0.82rem;
+    padding: 14px 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .report-line:last-child { border-bottom: none; }
+  .report-key { color: var(--text-muted); min-width: 240px; flex-shrink: 0; font-size: 0.75rem; letter-spacing: 0.05em; }
+  .report-val { color: var(--text); flex: 1; }
+
+  /* ---- APPRECIATION ---- */
+  .appreciation {
+    text-align: center;
+    padding: 4rem 2rem;
+    border: 2px solid var(--amber);
+    margin-top: 2rem;
+    background: var(--sand);
+    position: relative;
+  }
+  .appreciation::before {
+    content: '★';
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--amber);
+    color: var(--brown);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .appreciation p {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--brown);
+    margin-bottom: 1rem;
+  }
+  .appreciation small {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+  }
+
+  /* ---- FINAL ---- */
+  .final-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 2px solid var(--border-strong);
+    background: var(--sand);
+  }
+  .final-lines { margin-bottom: 3rem; }
+  .final-line {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .final-line:last-child { color: var(--amber-dim); margin-top: 1rem; font-size: clamp(1.8rem, 5vw, 4rem); }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border-strong);
+    margin: 0;
+  }
+
+  /* ---- CURSOR ---- */
+  .cursor-blink {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--amber);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ---- SCROLL HINT ---- */
+  .scroll-hint {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    z-index: 500;
+    display: none;
+  }
+  .scroll-hint.visible { display: block; }
+
+  /* ---- NAV ---- */
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(255,248,238,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--border-strong);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 900;
+  }
+  nav a {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--amber-dim); }
+
+  /* ---- STAMP ---- */
+  .stamp {
+    display: inline-block;
+    border: 3px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    padding: 6px 18px;
+    transform: rotate(-4deg);
+    opacity: 0.6;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .identity-grid { grid-template-columns: 1fr; }
+    .id-col:first-child { border-right: none; border-bottom: 1.5px solid var(--border-strong); }
+    nav div { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+
+<div class="status-bar" id="status-bar">SYSTEM IDLE</div>
+
+<div class="progress-bar" id="progress-bar" style="display:none;">
+  <div class="pip" id="p0"></div>
+  <div class="pip" id="p1"></div>
+  <div class="pip" id="p2"></div>
+  <div class="pip" id="p3"></div>
+  <div class="pip" id="p4"></div>
+  <div class="pip" id="p5"></div>
+  <div class="pip" id="p6"></div>
+  <div class="pip" id="p7"></div>
+</div>
+
+<!-- SCREEN 1: ENTRY -->
+<div class="screen active" id="s0">
+  <div class="label" style="margin-bottom:2.5rem;">⚠ RESTRICTED DOSSIER ⚠</div>
+  <div style="font-family:'DM Serif Display',serif;font-size:clamp(1rem,2.5vw,1.4rem);color:var(--text-muted);text-align:center;margin-bottom:2rem;font-style:italic;max-width:480px;line-height:1.5;">
+    Accessing this file means you know Atharv personally.<br>We are deeply sorry.
+  </div>
+  <button class="btn-enter" onclick="enterSystem()">ENTER (IF YOU DARE)</button>
+  <div style="font-size:0.65rem;color:var(--text-muted);margin-top:1.5rem;letter-spacing:0.15em;">
+    PSYCHOLOGICAL DAMAGE NOT COVERED BY WARRANTY
+  </div>
+</div>
+
+<!-- SCREEN 2: SCANNING -->
+<div class="screen" id="s1">
+  <div class="label">Initializing deep scan…</div>
+  <div style="text-align:left;max-width:440px;width:100%;">
+    <div class="scan-line" id="scan-a"><span class="tag">&gt;</span> Locating subject… found on YouTube. Of course.</div>
+    <div class="scan-line" id="scan-b"><span class="tag">&gt;</span> Call frequency: <span class="tag">CLINICALLY EXCESSIVE</span></div>
+    <div class="scan-line" id="scan-c"><span class="tag">&gt;</span> Decision-making speed: <span class="tag">LEGALLY SLOW</span></div>
+    <div class="scan-line" id="scan-d"><span class="tag">&gt;</span> YouTube dependency: <span class="tag">CONSTITUTIONAL RIGHT</span></div>
+    <div class="scan-line" id="scan-e"><span class="tag">&gt;</span> Identity confirmation: <span class="tag">PROCEED AT OWN RISK</span></div>
+  </div>
+  <div style="margin-top:2.5rem;opacity:0;transition:opacity 0.5s;" id="proceed-btn-wrap">
+    <button class="btn" onclick="goTo(2)">I ACCEPT THE CONSEQUENCES → VERIFY</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: VERIFY 1 -->
+<div class="screen" id="s2">
+  <div class="label">Verification 01 / 06</div>
+  <h1 class="question">Are you sure this is Atharv?<br>Take your time. He would.</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="respond(2,'Confirmed. 45 minutes well spent.',3)">YES — DEFINITELY</button>
+    <button class="btn" onclick="wrongAnswer(2)">I NEED TO THINK</button>
+  </div>
+  <div class="response-text" id="r2"></div>
+</div>
+
+<!-- SCREEN 4: VERIFY 2 -->
+<div class="screen" id="s3">
+  <div class="label">Verification 02 / 06</div>
+  <h1 class="question">Is this the same person who calls before he even finds a chair to sit on?</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="respond(3,'Confirmed. Chair optional. Call mandatory.',4)">YES, OBVIOUSLY</button>
+    <button class="btn" onclick="respond(3,'Confirmed. Chair optional. Call mandatory.',4)">HE SKIPS THE CHAIR</button>
+  </div>
+  <div class="response-text" id="r3"></div>
+</div>
+
+<!-- SCREEN 5: VERIFY 3 -->
+<div class="screen" id="s4">
+  <div class="label">Verification 03 / 06</div>
+  <h1 class="question">Does he spend 45 minutes deciding breakfast, then dinner, then call you to decide anyway?</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="respond(4,'Two meals. Zero decisions. System working as designed.',5)">YES — BREAKFAST AND DINNER</button>
+    <button class="btn" onclick="respond(4,'Two meals. Zero decisions. System working as designed.',5)">EVERY. SINGLE. DAY.</button>
+  </div>
+  <div class="response-text" id="r4"></div>
+</div>
+
+<!-- SCREEN 6: VERIFY 4 -->
+<div class="screen" id="s5">
+  <div class="label">Verification 04 / 06</div>
+  <h1 class="question">Does he open his laptop with great purpose… and immediately open YouTube?</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="respond(5,'Productivity illusion: platinum tier.',6)">YES, RELIGIOUSLY</button>
+    <button class="btn" onclick="respond(5,'Productivity illusion: platinum tier.',6)">WORK = YOUTUBE</button>
+  </div>
+  <div class="response-text" id="r5"></div>
+</div>
+
+<!-- SCREEN 7: VERIFY 5 -->
+<div class="screen" id="s6">
+  <div class="label">Verification 05 / 06</div>
+  <h1 class="question">After asking for your recommendation… does he call again to ask about the recommendation?</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="respond(6,'Recursive dependency loop confirmed.',7)">YES, META-LEVEL CALLS</button>
+    <button class="btn" onclick="respond(6,'Recursive dependency loop confirmed.',7)">HE NEEDS A RECOMMENDATION HOTLINE</button>
+  </div>
+  <div class="response-text" id="r6"></div>
+</div>
+
+<!-- SCREEN 8: MONEY JOKE -->
+<div class="screen" id="s7">
+  <div class="label">Verification 06 / 06</div>
+  <h1 class="question">Has he funded objectively questionable purchases… and then asked you to justify them?</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="respond(7,'Emotional support investor. Fully authenticated.',8)">YES — WALLET OPEN, BRAIN ELSEWHERE</button>
+    <button class="btn" onclick="respond(7,'Emotional support investor. Fully authenticated.',8)">HE PAID. HE ASKED WHY. LATER.</button>
+  </div>
+  <div class="response-text" id="r7"></div>
+</div>
+
+<!-- SCREEN 9: FINAL CONFIRM -->
+<div class="screen" id="s8">
+  <div class="label">Final Warning</div>
+  <h1 class="question">You have confirmed all 6 signs.<br>You clearly know Atharv too well.<br>Are you okay?</h1>
+  <div class="btn-group">
+    <button class="btn" onclick="goTo(9)">I'M FINE. CONTINUE.</button>
+    <button class="btn" onclick="tooLate()">HONESTLY, NO</button>
+  </div>
+  <div class="response-text" id="r8"></div>
+</div>
+
+<!-- SCREEN 10: BIG REVEAL -->
+<div class="screen" id="s9" style="background:var(--sand);">
+  <div class="glitch-wrap" data-text="HAPPY BIRTHDAY" style="font-family:'DM Serif Display',serif;font-size:clamp(2.5rem,8vw,5.5rem);font-weight:400;color:var(--amber-dim);text-align:center;line-height:1.1;font-style:italic;">HAPPY BIRTHDAY</div>
+  <div style="font-family:'Syne',sans-serif;font-size:clamp(3rem,10vw,7.5rem);font-weight:800;color:var(--brown);text-align:center;line-height:1;letter-spacing:0.05em;">ATHARV</div>
+  <div style="font-size:0.7rem;letter-spacing:0.4em;color:var(--text-muted);margin-top:1rem;">» System unlocked. You survived the quiz. Barely. «</div>
+  <button class="btn" style="margin-top:3rem;border-color:var(--brown);background:var(--amber);color:var(--brown);font-weight:700;" onclick="openMainSite()">VIEW THE FULL DOSSIER →</button>
+</div>
+
+<!-- MAIN WEBSITE -->
+<div id="main-site">
+
+  <nav>
+    <span style="font-family:'DM Serif Display',serif;font-size:1rem;color:var(--brown);font-style:italic;">Atharv — Classified</span>
+    <div style="display:flex;gap:1.5rem;">
+      <a href="#identity">Identity</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#routine">Routine</a>
+      <a href="#meals">Meals</a>
+      <a href="#stats">Stats</a>
+    </div>
+  </nav>
+
+  <!-- IDENTITY -->
+  <div class="section" id="identity" style="background:var(--warm-white);">
+    <div class="section-label">01 — Identity</div>
+    <h2 class="sec-title">Subject:<br>Atharv.</h2>
+    <p style="font-size:0.88rem;color:var(--text-muted);max-width:500px;">Official claims vs forensically documented reality. The gap is wide. The gap is funny.</p>
+    <div class="identity-grid">
+      <div class="id-col">
+        <div class="id-col-label">What he tells people</div>
+        <div class="id-item"><div class="dot"></div> Solar energy businessman</div>
+        <div class="id-item"><div class="dot"></div> Extremely busy person</div>
+        <div class="id-item"><div class="dot"></div> Strategic thinker</div>
+        <div class="id-item"><div class="dot"></div> Totally self-sufficient</div>
+        <div class="id-item"><div class="dot"></div> Very decisive</div>
+        <div class="id-item"><div class="dot"></div> Highly productive</div>
+        <div class="id-item"><div class="dot"></div> Morning person (allegedly)</div>
+      </div>
+      <div class="id-col">
+        <div class="id-col-label">What satellites confirm</div>
+        <div class="id-item cross"><div class="dot"></div> Calls people + watches YouTube simultaneously</div>
+        <div class="id-item cross"><div class="dot"></div> Busy doing nothing verifiable</div>
+        <div class="id-item cross"><div class="dot"></div> Asks others, then thinks about it, then asks again</div>
+        <div class="id-item cross"><div class="dot"></div> Calls before locating a chair</div>
+        <div class="id-item cross"><div class="dot"></div> 45 minutes on breakfast. Still asks. Repeat for dinner.</div>
+        <div class="id-item cross"><div class="dot"></div> Open laptop → YouTube. No exceptions ever found.</div>
+        <div class="id-item cross"><div class="dot"></div> Morning person means calls YOU at 8am</div>
+      </div>
+    </div>
+    <div class="stamp">VERIFIED & CONCERNING</div>
+  </div>
+
+  <hr class="divider">
+
+<!-- EVIDENCE / PHOTOS -->
+<div class="section" id="evidence" style="background:var(--sand);">
+  <div class="section-label">02 — Photographic Evidence</div>
+  <h2 class="sec-title">Documented<br>Incidents.</h2>
+
+  <p style="font-size:0.88rem;color:var(--text-muted);max-width:500px;">
+    Captions assigned by forensic analysts with too much time on their hands.
+  </p>
+
+  <div class="photo-grid">
+
+    <!-- PHOTO 1 -->
+    <div class="photo-card">
+      <img src="images/sleep.jpeg" class="photo-img">
+      <div class="photo-caption">
+        <strong>Exhibit A: The Busy Schedule</strong>
+        Currently unconscious. Will call you first anyway. Recommended: silence your phone.
+      </div>
+    </div>
+
+    <!-- PHOTO 2 -->
+    <div class="photo-card">
+      <img src="images/confused.jpg" class="photo-img">
+      <div class="photo-caption">
+        <strong>Exhibit B: The Processing Face</strong>
+        This expression means he is thinking. It will be followed by a phone call asking what you think.
+      </div>
+    </div>
+
+    <!-- PHOTO 3 -->
+    <div class="photo-card">
+      <img src="images/formal.jpg" class="photo-img">
+      <div class="photo-caption">
+        <strong>Exhibit C: LinkedIn vs Reality</strong>
+        Looks responsible. Still unclear about what he wanted for dinner last Tuesday.
+      </div>
+    </div>
+
+    <!-- PHOTO 4 -->
+    <div class="photo-card">
+      <img src="images/thinking.jpg" class="photo-img">
+      <div class="photo-caption">
+        <strong>Exhibit D: The Deep Think</strong>
+        He is considering breakfast options. This has been ongoing for 38 minutes.
+      </div>
+    </div>
+
+    <!-- PHOTO 5 -->
+    <div class="photo-card">
+      <img src="images/glowup.jpg" class="photo-img">
+      <div class="photo-caption">
+        <strong>Exhibit E: The Glow Up</strong>
+        Filter: serious. Brain: composing a WhatsApp voice note about where to eat dinner.
+      </div>
+    </div>
+
+    <!-- PHOTO 6 -->
+    <div class="photo-card">
+      <img src="images/kurta.jpg" class="photo-img">
+      <div class="photo-caption">
+        <strong>Exhibit F: The Kurta Protocol</strong>
+        Looking important. Currently watching a YouTube video about productivity. From the sofa.
+      </div>
+    </div>
+
+  </div>
+
+  <p style="font-size:0.65rem;color:var(--text-muted);margin-top:1.2rem;letter-spacing:0.1em;">
+    → Evidence upgraded from emojis to real-life proof.
+  </p>
+</div>
+
+  <hr class="divider">
+
+  <!-- ROUTINE -->
+  <div class="section" id="routine" style="background:var(--warm-white);">
+    <div class="section-label">03 — Daily Routine</div>
+    <h2 class="sec-title">A Typical Day<br>in His Life.</h2>
+    <p style="font-size:0.88rem;color:var(--text-muted);max-width:500px;">Reconstructed from field intelligence. All timestamps accurate to ±0 minutes.</p>
+    <div class="routine-list">
+      <div class="routine-item">
+        <div class="routine-time">07:58</div>
+        <div>
+          <div class="routine-desc">Alarm goes off.</div>
+          <div class="routine-note">Does not snooze. Immediately picks up phone. Someone will pay for this.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">08:00</div>
+        <div>
+          <div class="routine-desc">Already calling someone.</div>
+          <div class="routine-note">Recipient: you. Reason: none yet. He'll think of one mid-call.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">08:12</div>
+        <div>
+          <div class="routine-desc">Breakfast deliberation phase begins.</div>
+          <div class="routine-note">This is a formal process. It has stages. You are involved in stage 4.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">09:00</div>
+        <div>
+          <div class="routine-desc">Asks for breakfast recommendation anyway.</div>
+          <div class="routine-note">The 45 minutes were decorative. Ceremonial, even.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">09:03</div>
+        <div>
+          <div class="routine-desc">Ignores your recommendation.</div>
+          <div class="routine-note">Orders something else. Calls back to describe it in detail.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">10:30</div>
+        <div>
+          <div class="routine-desc">Opens laptop. Work mode: engaged. Society: hopeful.</div>
+          <div class="routine-note">This phase lasts approximately 90 seconds.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">10:32</div>
+        <div>
+          <div class="routine-desc">YouTube. Without shame. Without apology.</div>
+          <div class="routine-note">Laptop remains open. For optics.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">13:00</div>
+        <div>
+          <div class="routine-desc">Lunch deliberation begins.</div>
+          <div class="routine-note">Wait — we said we'd add dinner. Patience. Dinner is at 7pm. See below.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">19:00</div>
+        <div>
+          <div class="routine-desc">Dinner deliberation: the sequel.</div>
+          <div class="routine-note">He has been thinking about this since breakfast. He still doesn't know. You will be consulted. You will be ignored.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">19:48</div>
+        <div>
+          <div class="routine-desc">Asks for dinner recommendation.</div>
+          <div class="routine-note">Orders the exact same thing he had yesterday. The 48 minutes were, again, decorative.</div>
+        </div>
+      </div>
+      <div class="routine-item">
+        <div class="routine-time">All day</div>
+        <div>
+          <div class="routine-desc">Announces he is "very busy today."</div>
+          <div class="routine-note">Evidence: zero. Confidence: absolute. Repeat tomorrow.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- MEALS SPECIAL SECTION -->
+  <div class="section" id="meals" style="background:var(--sand);">
+    <div class="section-label">03B — The Meal Situation (Urgent)</div>
+    <h2 class="sec-title">Breakfast.<br>And Dinner.</h2>
+    <p style="font-size:0.88rem;color:var(--text-muted);max-width:560px;">The two greatest unsolved mysteries of our time. Both involve Atharv. Both involve calling you. Neither involves a decision.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;">
+      <div style="border:1.5px solid var(--border-strong);background:var(--warm-white);padding:1.5rem;">
+        <div style="font-size:10px;letter-spacing:0.3em;color:var(--amber-dim);text-transform:uppercase;margin-bottom:1rem;font-weight:700;">🌅 Breakfast Protocol</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.8;">
+          Step 1: Wake up.<br>
+          Step 2: Think about breakfast (45 min).<br>
+          Step 3: Call you.<br>
+          Step 4: Receive recommendation.<br>
+          Step 5: Hmm.<br>
+          Step 6: Order something else.<br>
+          Step 7: Describe it to you in detail.<br>
+          Step 8: Was that a good choice? Call you.
+        </div>
+      </div>
+      <div style="border:2px solid var(--amber);background:var(--warm-white);padding:1.5rem;position:relative;">
+        <div style="position:absolute;top:-12px;left:10px;background:var(--amber);font-size:9px;letter-spacing:0.2em;padding:2px 8px;color:var(--brown);font-weight:700;">NEW — NOW WITH DINNER</div>
+        <div style="font-size:10px;letter-spacing:0.3em;color:var(--amber-dim);text-transform:uppercase;margin-bottom:1rem;font-weight:700;">🌙 Dinner Protocol</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.8;">
+          Step 1: Breakfast was hours ago. New crisis.<br>
+          Step 2: Think about dinner (also 45 min).<br>
+          Step 3: Call you. Again. Still you.<br>
+          Step 4: "What should I eat tonight?"<br>
+          Step 5: You suggest something.<br>
+          Step 6: "Hmm. Maybe."<br>
+          Step 7: Orders the same thing as yesterday.<br>
+          Step 8: Calls you to describe it.
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:1.5rem;font-style:italic;">Note: Lunch deliberation also exists but is considered a rounding error at this point.</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STATS -->
+  <div class="section" id="stats" style="background:var(--warm-white);">
+    <div class="section-label">04 — Performance Metrics</div>
+    <h2 class="sec-title">System<br>Diagnostics.</h2>
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Productivity</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="12%"></div></div>
+        <div class="stat-value">12% — actively concerning</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Call Frequency</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="99%"></div></div>
+        <div class="stat-value">99% — approaching theoretical maximum</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Breakfast Decision Speed</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="4%"></div></div>
+        <div class="stat-value">4% — glacial</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Dinner Decision Speed</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="3%"></div></div>
+        <div class="stat-value">3% — even more glacial somehow</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Confidence Level</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="97%"></div></div>
+        <div class="stat-value">97% — inversely correlated with evidence</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Work vs YouTube Ratio</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="4%"></div></div>
+        <div class="stat-value">4% work — number is contested by subject</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Solar Expertise</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="65%"></div></div>
+        <div class="stat-value">Actually decent. Suspicious.</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Recommendation Follow-Through</div>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:0%" data-w="8%"></div></div>
+        <div class="stat-value">8% — asks, receives, ignores, repeat</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SOLAR TEST -->
+  <div class="section" id="solar" style="background:var(--sand);">
+    <div class="section-label">05 — Solar Competency Test</div>
+    <h2 class="sec-title">The Solar<br>Assessment.</h2>
+    <p style="font-size:0.88rem;color:var(--text-muted);max-width:500px;">One button. Zero liability. Full roasting potential. Run it.</p>
+    <div style="margin-top:2rem;">
+      <button class="btn" onclick="runSolarTest()" style="background:var(--amber);color:var(--brown);border-color:var(--brown);font-weight:700;">▶ RUN SOLAR DIAGNOSTICS</button>
+    </div>
+    <div class="solar-results" id="solar-results">
+      <div class="solar-row" id="sol0">
+        <span>Knows the sun is real and not a conspiracy</span>
+        <span class="solar-status status-pass">CONFIRMED ✓</span>
+      </div>
+      <div class="solar-row" id="sol1">
+        <span>Talks about it with alarming confidence</span>
+        <span class="solar-status status-pass">CONFIRMED ✓</span>
+      </div>
+      <div class="solar-row" id="sol2">
+        <span>Actual technical depth beyond "it's bright"</span>
+        <span class="solar-status status-fail">PENDING REVIEW ?</span>
+      </div>
+      <div class="solar-row" id="sol3">
+        <span>Will explain everything even if unasked</span>
+        <span class="solar-status status-pass">CONFIRMED ✓</span>
+      </div>
+      <div class="solar-row" id="sol4">
+        <span>Will call to explain it further after explaining</span>
+        <span class="solar-status status-pass">INEVITABLE ✓</span>
+      </div>
+      <div class="solar-row" id="sol5">
+        <span>Has watched at least 11 YouTube videos about solar today</span>
+        <span class="solar-status status-pass">ALMOST CERTAINLY ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- AI REPORT -->
+  <div class="section" id="ai-report" style="background:var(--warm-white);">
+    <div class="section-label">06 — Behavioral Intelligence Report</div>
+    <h2 class="sec-title">Classified<br>Assessment.</h2>
+    <div class="report-box">
+      <div class="report-line">
+        <span class="report-key">Primary behavior loop</span>
+        <span class="report-val">Call → ask → receive → ignore → call again about it</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">Calling: can he stop?</span>
+        <span class="report-val">No. This has been studied. The answer is no.</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">Breakfast decision model</span>
+        <span class="report-val">45 mins deliberation + your advice + ordering something else.</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">Dinner decision model</span>
+        <span class="report-val">Same model as breakfast. Running since 7pm. Still loading.</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">YouTube justification</span>
+        <span class="report-val">"Research." — Atharv, probably, definitely, always.</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">Financial support capacity</span>
+        <span class="report-val">Unexpectedly solid. Anomaly under further investigation.</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">Overall threat level</span>
+        <span class="report-val">Moderate chaos. High warmth. Irreplaceable nuisance.</span>
+      </div>
+      <div class="report-line">
+        <span class="report-key">Official system status</span>
+        <span class="report-val" style="color:var(--amber-dim);font-style:italic;">Chaotic. Functional. Do not attempt to repair.</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- APPRECIATION -->
+  <div class="section" id="appreciate" style="background:var(--sand);">
+    <div class="section-label">07 — Unexpected Finding</div>
+    <div class="appreciation">
+      <p>Despite all evidence to the contrary,<br>the subject is genuinely a good person.</p>
+      <p style="color:var(--text-mid);font-size:1rem;">Pays when needed. Shows up when it counts.<br>Calls too much, but always cares too much.</p>
+      <p style="color:var(--brown);font-size:0.9rem;font-family:'Syne',sans-serif;font-weight:800;font-style:normal;letter-spacing:0.05em;">Still deciding what to eat tonight, but his heart is in the right place.</p>
+      <small>— Classification: Irreplaceable. Infuriating. Ours.</small>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="final-section">
+    <div class="final-lines">
+      <div class="final-line">Still calling.</div>
+      <div class="final-line">Still deliberating over dinner.</div>
+      <div class="final-line">Still opening YouTube instead of working.</div>
+      <div class="final-line">Still absolutely, irreversibly one of a kind.</div>
+      <div class="final-line">Happy Birthday, Atharv. 🎂</div>
+    </div>
+    <div style="font-size:0.65rem;letter-spacing:0.3em;color:var(--text-muted);">DOSSIER CLOSED — CASE #ATHARV-001 — PLEASE STOP CALLING</div>
+  </div>
+
+</div>
+
+<div class="scroll-hint" id="scroll-hint">SCROLL ↓</div>
+
+<script>
+  let currentScreen = 0;
+
+  function updateStatus(text) {
+    document.getElementById('status-bar').textContent = text;
+  }
+
+  function updatePips(step) {
+    for (let i = 0; i < 8; i++) {
+      const el = document.getElementById('p' + i);
+      if (el) el.classList.toggle('done', i < step);
+    }
+  }
+
+  function goTo(n) {
+    const prev = document.getElementById('s' + currentScreen);
+    const next = document.getElementById('s' + n);
+    if (prev) prev.classList.remove('active');
+    if (next) { next.classList.add('active'); currentScreen = n; }
+    updatePips(n);
+    const statuses = [
+      'SYSTEM IDLE','SCANNING SUBJECT…','VERIFY 01 OF 06','VERIFY 02 OF 06',
+      'VERIFY 03 OF 06','VERIFY 04 OF 06','VERIFY 05 OF 06','VERIFY 06 OF 06',
+      'FINAL CHECK','UNLOCKING…'
+    ];
+    updateStatus(statuses[n] || 'SYSTEM ACTIVE');
+  }
+
+  function enterSystem() {
+    document.getElementById('progress-bar').style.display = 'flex';
+    goTo(1);
+    [['scan-a', 300], ['scan-b', 1000], ['scan-c', 1700], ['scan-d', 2300], ['scan-e', 3000]].forEach(([id, delay]) => {
+      setTimeout(() => document.getElementById(id).classList.add('visible'), delay);
+    });
+    setTimeout(() => {
+      const btn = document.getElementById('proceed-btn-wrap');
+      btn.style.opacity = '1';
+    }, 3800);
+  }
+
+  function respond(screenNum, text, nextScreen) {
+    const el = document.getElementById('r' + screenNum);
+    el.textContent = '';
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < text.length) { el.textContent += text[i]; i++; }
+      else { clearInterval(interval); setTimeout(() => goTo(nextScreen), 900); }
+    }, 30);
+  }
+
+  function wrongAnswer(screenNum) {
+    const el = document.getElementById('r' + screenNum);
+    el.textContent = 'Incorrect. He is absolutely Atharv. Try again.';
+    el.style.color = 'var(--accent)';
+    setTimeout(() => { el.textContent = ''; el.style.color = 'var(--accent)'; }, 2000);
+  }
+
+  function tooLate() {
+    const el = document.getElementById('r8');
+    el.textContent = 'Too late. You already know too much. Proceeding anyway.';
+    setTimeout(() => goTo(9), 1800);
+  }
+
+  function spawnConfetti() {
+    const colors = ['#E8A020','#F5B832','#D44E1A','#2C1A06','#C9B48A','#FFFFFF'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        const size = Math.random() * 10 + 5;
+        c.style.cssText = `left:${Math.random()*100}vw;top:-10px;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${Math.random()*2+1.5}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 60);
+    }
+  }
+
+  function openMainSite() {
+    spawnConfetti();
+    document.querySelectorAll('.screen').forEach(s => { s.style.opacity = '0'; s.style.pointerEvents = 'none'; });
+    document.querySelectorAll('.corner').forEach(c => c.style.display = 'none');
+    ['status-bar','progress-bar'].forEach(id => document.getElementById(id).style.display = 'none');
+    setTimeout(() => {
+      document.body.style.overflow = 'auto';
+      document.getElementById('main-site').classList.add('visible');
+      document.getElementById('scroll-hint').classList.add('visible');
+      setTimeout(animateStats, 400);
+    }, 400);
+  }
+
+  function animateStats() {
+    document.querySelectorAll('.stat-bar').forEach(bar => {
+      bar.style.width = bar.getAttribute('data-w');
+    });
+  }
+
+  function runSolarTest() {
+    const results = document.getElementById('solar-results');
+    results.style.display = 'block';
+    [0,1,2,3,4,5].forEach((r, i) => {
+      setTimeout(() => document.getElementById('sol' + r).classList.add('shown'), i * 400);
+    });
+  }
+</script>
+</body>
+</html>
